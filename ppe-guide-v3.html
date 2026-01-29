@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive PPE Selection Guide - Aircraft Maintenance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #00f0ff;
+            --secondary: #ff6b35;
+            --danger: #ff3d3d;
+            --success: #00ff88;
+            --warning: #ffcc00;
+            --dark-bg: #0a0e14;
+            --panel-bg: #0d1219;
+            --card-bg: #111820;
+            --border: #1a2633;
+            --text: #e0e8f0;
+            --text-dim: #6a7a8a;
+        }
+        body { font-family: 'Rajdhani', sans-serif; background: var(--dark-bg); color: var(--text); min-height: 100vh; }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        /* Header */
+        .header { text-align: center; padding: 30px 20px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, rgba(0, 240, 255, 0.08) 0%, transparent 100%); margin-bottom: 30px; }
+        .header h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.2rem, 4vw, 2rem); font-weight: 900; color: var(--primary); text-shadow: 0 0 30px rgba(0, 240, 255, 0.5); margin-bottom: 10px; }
+        .header p { color: var(--text-dim); font-size: 1rem; max-width: 600px; margin: 0 auto; }
+        
+        /* Mode Tabs */
+        .mode-tabs { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .mode-tab { background: rgba(0, 240, 255, 0.1); border: 2px solid var(--border); color: var(--text); padding: 12px 25px; border-radius: 5px; font-family: 'Orbitron', sans-serif; font-size: 0.75rem; cursor: pointer; transition: all 0.3s; }
+        .mode-tab:hover { border-color: var(--primary); }
+        .mode-tab.active { background: var(--primary); color: var(--dark-bg); border-color: var(--primary); }
+        .mode-tab.quiz-tab.active { background: var(--secondary); border-color: var(--secondary); }
+        .mode-tab.consequence-tab.active { background: var(--danger); border-color: var(--danger); }
+        
+        /* Main Layout */
+        .main-content { display: grid; grid-template-columns: 350px 1fr; gap: 25px; }
+        @media (max-width: 900px) { .main-content { grid-template-columns: 1fr; } }
+        
+        /* Tasks Panel */
+        .tasks-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .panel-header { padding: 15px 20px; background: rgba(0, 240, 255, 0.05); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .panel-header h2 { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--primary); }
+        .tasks-list { padding: 15px; max-height: 600px; overflow-y: auto; }
+        
+        .task-item { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .task-item:hover { border-color: var(--primary); transform: translateX(5px); background: rgba(0, 240, 255, 0.05); }
+        .task-item.active { border-color: var(--secondary); background: rgba(255, 107, 53, 0.1); box-shadow: 0 0 20px rgba(255, 107, 53, 0.2); }
+        .task-icon { font-size: 1.8rem; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); border-radius: 8px; }
+        .task-info { flex: 1; }
+        .task-name { font-weight: 600; font-size: 1rem; margin-bottom: 3px; }
+        .task-category { font-size: 0.75rem; color: var(--text-dim); }
+        .task-arrow { color: var(--text-dim); font-size: 1.2rem; }
+        .task-item.active .task-arrow { color: var(--secondary); }
+        
+        /* Print Button */
+        .print-btn { background: rgba(0, 255, 136, 0.1); border: 1px solid var(--success); color: var(--success); padding: 8px 15px; border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .print-btn:hover { background: var(--success); color: var(--dark-bg); }
+        
+        /* PPE Display Panel */
+        .ppe-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .ppe-header { padding: 20px; background: rgba(0, 240, 255, 0.05); border-bottom: 1px solid var(--border); }
+        .ppe-header h2 { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--primary); margin-bottom: 5px; }
+        .selected-task-name { font-size: 1.3rem; font-weight: 700; color: var(--secondary); }
+        
+        .ppe-content { padding: 20px; }
+        
+        /* Welcome State */
+        .welcome-state { text-align: center; padding: 60px 30px; }
+        .welcome-icon { font-size: 4rem; margin-bottom: 20px; opacity: 0.8; }
+        .welcome-title { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--primary); margin-bottom: 10px; }
+        .welcome-text { color: var(--text-dim); font-size: 1rem; line-height: 1.6; }
+        
+        /* Hazards Section */
+        .hazards-section { margin-bottom: 25px; padding: 15px; background: rgba(255, 61, 61, 0.05); border: 1px solid rgba(255, 61, 61, 0.3); border-radius: 8px; }
+        .hazards-title { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--danger); margin-bottom: 10px; }
+        .hazards-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .hazard-tag { background: rgba(255, 61, 61, 0.1); border: 1px solid rgba(255, 61, 61, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--danger); }
+        
+        /* PPE Grid */
+        .ppe-section-title { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--success); margin-bottom: 15px; }
+        .ppe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        
+        .ppe-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; transition: all 0.3s ease; cursor: pointer; }
+        .ppe-card:hover { border-color: var(--success); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0, 255, 136, 0.1); }
+        .ppe-card-header { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; }
+        .ppe-icon { font-size: 2.5rem; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; background: rgba(0, 255, 136, 0.1); border-radius: 10px; }
+        .ppe-name { font-weight: 700; font-size: 1.1rem; color: var(--text); }
+        .ppe-type { font-size: 0.75rem; color: var(--primary); margin-top: 3px; }
+        .ppe-description { font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; margin-bottom: 12px; }
+        .ppe-reason { font-size: 0.8rem; color: var(--warning); background: rgba(255, 204, 0, 0.1); padding: 10px; border-radius: 5px; border-left: 3px solid var(--warning); }
+        .ppe-reason strong { color: var(--warning); }
+        .consequence-hint { font-size: 0.7rem; color: var(--danger); margin-top: 10px; opacity: 0.8; }
+        
+        /* Badges */
+        .mandatory-badge { display: inline-block; background: var(--danger); color: white; font-size: 0.65rem; font-weight: 700; padding: 3px 8px; border-radius: 3px; margin-left: 10px; font-family: 'Orbitron', sans-serif; }
+        .recommended-badge { display: inline-block; background: var(--warning); color: var(--dark-bg); font-size: 0.65rem; font-weight: 700; padding: 3px 8px; border-radius: 3px; margin-left: 10px; font-family: 'Orbitron', sans-serif; }
+        
+        /* ==================== MODAL ==================== */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+        .modal { background: var(--panel-bg); border: 2px solid var(--danger); border-radius: 12px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+        .modal-header { padding: 20px; background: linear-gradient(135deg, rgba(255, 61, 61, 0.2), rgba(255, 61, 61, 0.05)); border-bottom: 1px solid var(--danger); display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--danger); display: flex; align-items: center; gap: 10px; }
+        .modal-close { background: none; border: none; color: var(--text-dim); font-size: 1.5rem; cursor: pointer; padding: 5px; }
+        .modal-close:hover { color: var(--text); }
+        .modal-body { padding: 25px; }
+        .modal-ppe { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .modal-ppe-icon { font-size: 3rem; }
+        .modal-ppe-name { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+        .modal-ppe-type { font-size: 0.85rem; color: var(--primary); }
+        
+        .consequence-section { margin-bottom: 20px; }
+        .consequence-label { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: var(--danger); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .consequence-box { background: rgba(255, 61, 61, 0.1); border: 1px solid rgba(255, 61, 61, 0.3); border-radius: 8px; padding: 20px; }
+        .consequence-title { font-size: 1.2rem; font-weight: 700; color: var(--danger); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+        .consequence-desc { color: var(--text); line-height: 1.6; margin-bottom: 15px; }
+        .consequence-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .stat-box { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; text-align: center; }
+        .stat-value { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--danger); }
+        .stat-label { font-size: 0.75rem; color: var(--text-dim); margin-top: 3px; }
+        
+        .real-cases { margin-top: 20px; }
+        .real-cases-title { font-size: 0.85rem; color: var(--warning); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .case-item { background: rgba(255, 204, 0, 0.05); border-left: 3px solid var(--warning); padding: 12px; margin-bottom: 10px; border-radius: 0 6px 6px 0; }
+        .case-item p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; }
+        
+        /* ==================== QUIZ MODE STYLES ==================== */
+        .quiz-container { display: none; }
+        .quiz-container.active { display: block; }
+        .learn-container.hidden { display: none; }
+        .consequence-container { display: none; }
+        .consequence-container.active { display: block; }
+        
+        .quiz-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; max-width: 900px; margin: 0 auto; }
+        .quiz-header { padding: 25px; background: linear-gradient(135deg, rgba(255, 107, 53, 0.15), rgba(255, 107, 53, 0.05)); border-bottom: 1px solid var(--border); text-align: center; }
+        .quiz-progress { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; }
+        .progress-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); transition: all 0.3s; }
+        .progress-dot.completed { background: var(--success); }
+        .progress-dot.current { background: var(--secondary); transform: scale(1.3); }
+        .progress-dot.wrong { background: var(--danger); }
+        .quiz-question-num { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--text-dim); }
+        .quiz-score-display { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--success); margin-top: 10px; }
+        
+        .quiz-content { padding: 30px; }
+        .quiz-scenario { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 25px; margin-bottom: 25px; }
+        .scenario-label { font-size: 0.75rem; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .scenario-task { font-size: 1.5rem; font-weight: 700; color: var(--secondary); margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
+        .scenario-task-icon { font-size: 2.5rem; }
+        .scenario-hazards { margin-top: 15px; }
+        .scenario-hazards-label { font-size: 0.75rem; color: var(--danger); margin-bottom: 8px; }
+        
+        .quiz-instruction { text-align: center; color: var(--text-dim); margin-bottom: 20px; font-size: 1rem; }
+        .quiz-instruction strong { color: var(--warning); }
+        
+        .ppe-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+        .ppe-option { display: flex; align-items: center; gap: 12px; padding: 15px; background: var(--card-bg); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .ppe-option:hover { border-color: var(--primary); background: rgba(0, 240, 255, 0.05); }
+        .ppe-option.selected { border-color: var(--secondary); background: rgba(255, 107, 53, 0.1); }
+        .ppe-option.correct { border-color: var(--success); background: rgba(0, 255, 136, 0.15); }
+        .ppe-option.incorrect { border-color: var(--danger); background: rgba(255, 61, 61, 0.15); }
+        .ppe-option.missed { border-color: var(--warning); background: rgba(255, 204, 0, 0.15); }
+        .ppe-option-icon { font-size: 1.8rem; }
+        .ppe-option-name { font-weight: 600; font-size: 0.9rem; flex: 1; }
+        .ppe-option-check { width: 24px; height: 24px; border: 2px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+        .ppe-option.selected .ppe-option-check { border-color: var(--secondary); background: var(--secondary); color: white; }
+        .ppe-option.correct .ppe-option-check { border-color: var(--success); background: var(--success); color: white; }
+        .ppe-option.incorrect .ppe-option-check { border-color: var(--danger); background: var(--danger); color: white; }
+        
+        .quiz-actions { display: flex; justify-content: center; gap: 15px; margin-top: 30px; }
+        .quiz-btn { background: var(--primary); border: none; color: var(--dark-bg); padding: 15px 40px; border-radius: 5px; font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+        .quiz-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0, 240, 255, 0.5); }
+        .quiz-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .quiz-btn.submit-btn { background: var(--success); }
+        .quiz-btn.next-btn { background: var(--secondary); }
+        
+        .quiz-feedback { margin-top: 25px; padding: 20px; border-radius: 8px; display: none; }
+        .quiz-feedback.show { display: block; animation: fadeIn 0.3s ease; }
+        .quiz-feedback.correct { background: rgba(0, 255, 136, 0.1); border: 1px solid var(--success); }
+        .quiz-feedback.incorrect { background: rgba(255, 61, 61, 0.1); border: 1px solid var(--danger); }
+        .feedback-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .feedback-icon { font-size: 1.5rem; }
+        .feedback-title { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; }
+        .quiz-feedback.correct .feedback-title { color: var(--success); }
+        .quiz-feedback.incorrect .feedback-title { color: var(--danger); }
+        .feedback-text { color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; }
+        .feedback-text strong { color: var(--text); }
+        
+        .quiz-results { text-align: center; padding: 40px; display: none; }
+        .quiz-results.show { display: block; }
+        .results-icon { font-size: 5rem; margin-bottom: 20px; }
+        .results-title { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; margin-bottom: 10px; }
+        .results-score { font-size: 4rem; font-weight: 900; margin: 20px 0; }
+        .results-score.excellent { color: var(--success); }
+        .results-score.good { color: var(--primary); }
+        .results-score.fair { color: var(--warning); }
+        .results-score.poor { color: var(--danger); }
+        .results-message { font-size: 1.1rem; color: var(--text-dim); margin-bottom: 30px; }
+        .results-breakdown { background: var(--card-bg); border-radius: 8px; padding: 20px; margin-bottom: 30px; text-align: left; }
+        .breakdown-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--primary); margin-bottom: 15px; }
+        .breakdown-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .breakdown-item:last-child { border-bottom: none; }
+        .breakdown-task { color: var(--text); }
+        .breakdown-result { font-weight: 700; }
+        .breakdown-result.correct { color: var(--success); }
+        .breakdown-result.incorrect { color: var(--danger); }
+        
+        /* ==================== CONSEQUENCE VIEWER MODE ==================== */
+        .consequence-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .consequence-intro { text-align: center; padding: 40px; }
+        .consequence-intro-icon { font-size: 4rem; margin-bottom: 20px; }
+        .consequence-intro h3 { font-family: 'Orbitron', sans-serif; color: var(--danger); font-size: 1.3rem; margin-bottom: 15px; }
+        .consequence-intro p { color: var(--text-dim); line-height: 1.6; max-width: 500px; margin: 0 auto; }
+        
+        .consequence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; padding: 20px; }
+        .consequence-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.3s; }
+        .consequence-card:hover { border-color: var(--danger); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(255, 61, 61, 0.2); }
+        .consequence-card-icon { font-size: 2.5rem; margin-bottom: 10px; }
+        .consequence-card-name { font-weight: 700; font-size: 1rem; color: var(--text); margin-bottom: 5px; }
+        .consequence-card-preview { font-size: 0.8rem; color: var(--danger); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Footer */
+        .footer { text-align: center; padding: 20px; margin-top: 30px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.8rem; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+        
+        /* ==================== PRINT STYLES ==================== */
+        @media print {
+            body { background: white; color: black; font-size: 12pt; }
+            .header, .mode-tabs, .tasks-panel, .footer, .print-btn, .consequence-hint { display: none !important; }
+            .main-content { display: block !important; }
+            .ppe-panel { border: none; box-shadow: none; }
+            .ppe-content { padding: 0; }
+            .ppe-header { background: none; border-bottom: 2px solid black; padding: 10px 0; }
+            .ppe-header h2 { color: black; }
+            .selected-task-name { color: black; }
+            .hazards-section { background: none; border: 1px solid #ccc; }
+            .hazards-title { color: #333; }
+            .hazard-tag { background: #f0f0f0; border-color: #999; color: #333; }
+            .ppe-section-title { color: #333; }
+            .ppe-grid { display: block; }
+            .ppe-card { border: 1px solid #ccc; margin-bottom: 15px; page-break-inside: avoid; background: white; box-shadow: none; }
+            .ppe-card:hover { transform: none; box-shadow: none; }
+            .ppe-icon { background: #f5f5f5; }
+            .ppe-name { color: black; }
+            .ppe-type { color: #666; }
+            .ppe-description { color: #333; }
+            .ppe-reason { background: #fffde7; border-left-color: #ffc107; color: #333; }
+            .mandatory-badge { background: #d32f2f; }
+            .recommended-badge { background: #ffc107; color: black; }
+            
+            /* Print Checklist Styles */
+            .print-checklist { display: block !important; }
+            .checklist-header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid black; }
+            .checklist-header h1 { font-size: 18pt; margin-bottom: 5px; }
+            .checklist-header p { font-size: 10pt; color: #666; }
+            .checklist-meta { display: flex; justify-content: space-between; margin-bottom: 20px; padding: 10px; background: #f5f5f5; }
+            .checklist-item { display: flex; align-items: flex-start; gap: 15px; padding: 12px; border: 1px solid #ddd; margin-bottom: 8px; }
+            .checklist-checkbox { width: 20px; height: 20px; border: 2px solid #333; flex-shrink: 0; margin-top: 3px; }
+            .checklist-item-content { flex: 1; }
+            .checklist-item-name { font-weight: bold; font-size: 11pt; }
+            .checklist-item-type { font-size: 9pt; color: #666; }
+            .checklist-mandatory { color: #d32f2f; font-weight: bold; font-size: 9pt; }
+            .checklist-footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid #ccc; }
+            .signature-line { display: flex; justify-content: space-between; margin-top: 40px; }
+            .signature-box { width: 45%; }
+            .signature-box p { border-top: 1px solid black; padding-top: 5px; font-size: 10pt; }
+        }
+        
+        .print-checklist { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🦺 Interactive PPE Selection Guide</h1>
+            <p>Learn, test, and understand PPE requirements for aircraft maintenance</p>
+            
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="tab-learn" onclick="setMode('learn')">📚 LEARN</button>
+                <button class="mode-tab quiz-tab" id="tab-quiz" onclick="setMode('quiz')">🎯 QUIZ</button>
+                <button class="mode-tab consequence-tab" id="tab-consequence" onclick="setMode('consequence')">⚠️ CONSEQUENCES</button>
+            </div>
+        </header>
+        
+        <!-- LEARN MODE -->
+        <div class="learn-container" id="learn-container">
+            <div class="main-content">
+                <div class="tasks-panel">
+                    <div class="panel-header">
+                        <h2>🔧 SELECT A TASK</h2>
+                        <button class="print-btn" id="print-btn" onclick="printChecklist()" style="display: none;">🖨️ Print Checklist</button>
+                    </div>
+                    <div class="tasks-list" id="tasks-list"></div>
+                </div>
+                
+                <div class="ppe-panel">
+                    <div class="ppe-header">
+                        <h2>◈ REQUIRED PPE</h2>
+                        <div class="selected-task-name" id="selected-task-name">Select a task to begin</div>
+                    </div>
+                    <div class="ppe-content" id="ppe-content">
+                        <div class="welcome-state">
+                            <div class="welcome-icon">👈</div>
+                            <div class="welcome-title">Choose a Maintenance Task</div>
+                            <div class="welcome-text">
+                                Select an aircraft maintenance task to view required PPE.<br><br>
+                                <strong>💡 Tip:</strong> Click any PPE card to see what happens if you skip it!
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Print Checklist (hidden, shown only when printing) -->
+                    <div class="print-checklist" id="print-checklist"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QUIZ MODE -->
+        <div class="quiz-container" id="quiz-container">
+            <div class="quiz-panel">
+                <div class="quiz-header">
+                    <div class="quiz-progress" id="quiz-progress"></div>
+                    <div class="quiz-question-num" id="quiz-question-num">Question 1 of 10</div>
+                    <div class="quiz-score-display" id="quiz-score-display">Score: 0 / 0</div>
+                </div>
+                
+                <div class="quiz-content" id="quiz-content">
+                    <div class="welcome-state" id="quiz-start">
+                        <div class="welcome-icon">🎯</div>
+                        <div class="welcome-title">PPE Knowledge Quiz</div>
+                        <div class="welcome-text">
+                            Test your knowledge! You'll be given 10 random tasks.<br>
+                            Select ALL <strong>MANDATORY</strong> PPE items for each task.<br><br>
+                            <strong>Scoring:</strong> +10 points for each correct answer
+                        </div>
+                        <div class="quiz-actions" style="margin-top: 30px;">
+                            <button class="quiz-btn" onclick="startQuiz()">START QUIZ</button>
+                        </div>
+                    </div>
+                    
+                    <div id="quiz-question" style="display: none;">
+                        <div class="quiz-scenario" id="quiz-scenario"></div>
+                        <div class="quiz-instruction">Select ALL <strong>MANDATORY</strong> PPE items:</div>
+                        <div class="ppe-options" id="ppe-options"></div>
+                        <div class="quiz-feedback" id="quiz-feedback"></div>
+                        <div class="quiz-actions">
+                            <button class="quiz-btn submit-btn" id="btn-submit" onclick="submitAnswer()">CHECK ANSWER</button>
+                            <button class="quiz-btn next-btn" id="btn-next" onclick="nextQuestion()" style="display: none;">NEXT →</button>
+                        </div>
+                    </div>
+                    
+                    <div class="quiz-results" id="quiz-results">
+                        <div class="results-icon" id="results-icon">🏆</div>
+                        <div class="results-title">Quiz Complete!</div>
+                        <div class="results-score" id="results-score">0%</div>
+                        <div class="results-message" id="results-message"></div>
+                        <div class="results-breakdown" id="results-breakdown"></div>
+                        <div class="quiz-actions">
+                            <button class="quiz-btn" onclick="startQuiz()">TRY AGAIN</button>
+                            <button class="quiz-btn" style="background: var(--primary);" onclick="setMode('learn')">REVIEW</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CONSEQUENCE VIEWER MODE -->
+        <div class="consequence-container" id="consequence-container">
+            <div class="consequence-panel">
+                <div class="ppe-header">
+                    <h2>⚠️ CONSEQUENCE VIEWER</h2>
+                    <div class="selected-task-name">What happens when you skip PPE?</div>
+                </div>
+                <div class="consequence-intro">
+                    <div class="consequence-intro-icon">🏥</div>
+                    <h3>Understanding the Real Dangers</h3>
+                    <p>Click any PPE item below to see the real-world consequences of not wearing it. These aren't just rules—they're lessons learned from actual workplace injuries.</p>
+                </div>
+                <div class="consequence-grid" id="consequence-grid"></div>
+            </div>
+        </div>
+        
+        <!-- CONSEQUENCE MODAL -->
+        <div class="modal-overlay" id="consequence-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title">⚠️ CONSEQUENCE OF SKIPPING PPE</div>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-body"></div>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p><strong>BSAMT Thesis Project</strong> — Development of an Interactive PPE Selection Guide for Aircraft Maintenance Tasks</p>
+            <p>National Aviation Academy of the Philippines</p>
+        </footer>
+    </div>
+    
+    <script>
+        // ==================== TASK DATA ====================
+        const tasksData = [
+            {
+                id: 1, name: "Engine Inspection & Maintenance", icon: "🔧", category: "Powerplant",
+                hazards: ["Rotating Parts", "Hot Surfaces", "Noise Exposure", "Fuel/Oil Contact", "Sharp Edges"],
+                ppe: [
+                    { icon: "👂", name: "Hearing Protection", type: "Ear Muffs / Ear Plugs", mandatory: true,
+                      desc: "Protects against high-decibel noise from engine runs.",
+                      reason: "Engine noise can exceed 140 dB, causing permanent hearing damage.",
+                      consequence: { title: "Noise-Induced Hearing Loss (NIHL)", desc: "Exposure to engine noise above 85 dB causes permanent, irreversible hearing damage. At 140 dB, damage occurs within seconds. Symptoms include constant ringing (tinnitus), difficulty understanding speech, and eventual deafness.", severity: "HIGH", recoveryTime: "Permanent", commonInjuries: "Tinnitus, partial deafness, complete hearing loss" }},
+                    { icon: "🥽", name: "Safety Glasses", type: "Eye Protection", mandatory: true,
+                      desc: "Shields eyes from debris, fluids, and particles.",
+                      reason: "Prevents eye injuries from metal shavings and fluid splashes.",
+                      consequence: { title: "Eye Injuries & Chemical Burns", desc: "Metal particles, fuel, oil, and hydraulic fluid can cause corneal abrasions, chemical burns, or permanent vision loss. Foreign objects in the eye can lead to infection and scarring.", severity: "HIGH", recoveryTime: "Days to Permanent", commonInjuries: "Corneal scratches, chemical burns, embedded particles, blindness" }},
+                    { icon: "🧤", name: "Mechanic Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Protects hands from cuts, burns, and chemicals.",
+                      reason: "Engine components have sharp edges and hot surfaces.",
+                      consequence: { title: "Lacerations & Burns", desc: "Sheet metal, safety wire, and hot engine components cause deep cuts and severe burns. Hands are the most frequently injured body part in aviation maintenance.", severity: "MEDIUM", recoveryTime: "1-6 weeks", commonInjuries: "Deep cuts, second-degree burns, severed tendons" }},
+                    { icon: "👢", name: "Safety Boots", type: "Foot Protection", mandatory: true,
+                      desc: "Steel-toe boots protect from heavy falling objects.",
+                      reason: "Engine parts are heavy and can cause crushing injuries.",
+                      consequence: { title: "Crushing Injuries & Fractures", desc: "Dropped engine components can weigh 50-200+ lbs, causing broken bones, crushed toes, or amputation. Slip injuries on oily surfaces cause falls.", severity: "HIGH", recoveryTime: "6-12 weeks", commonInjuries: "Broken metatarsals, crushed toes, amputation" }},
+                    { icon: "👕", name: "Coveralls", type: "Body Protection", mandatory: true,
+                      desc: "Full-body protection from oils, fuels, and hot surfaces.",
+                      reason: "Prevents skin contact with harmful fluids.",
+                      consequence: { title: "Chemical Dermatitis & Burns", desc: "Jet fuel, hydraulic fluid, and oils cause skin irritation, chemical burns, and long-term dermatitis. Some fluids are carcinogenic with repeated exposure.", severity: "MEDIUM", recoveryTime: "1-4 weeks", commonInjuries: "Contact dermatitis, chemical burns, skin cancer risk" }},
+                    { icon: "⛑️", name: "Bump Cap", type: "Head Protection", mandatory: false,
+                      desc: "Lightweight head protection for low-clearance areas.",
+                      reason: "Protects head under nacelles and cowlings.",
+                      consequence: { title: "Head Trauma & Concussion", desc: "Bumping head on aircraft structures causes cuts, concussions, and neck injuries. Repeated minor impacts can cause cumulative brain damage.", severity: "MEDIUM", recoveryTime: "Days to weeks", commonInjuries: "Scalp lacerations, concussion, neck strain" }}
+                ]
+            },
+            {
+                id: 2, name: "Fuel System Servicing", icon: "⛽", category: "Fuel Systems",
+                hazards: ["Fuel Vapors", "Fire/Explosion Risk", "Skin Contact", "Inhalation Hazard", "Static Discharge"],
+                ppe: [
+                    { icon: "🥽", name: "Chemical Splash Goggles", type: "Eye Protection", mandatory: true,
+                      desc: "Sealed goggles protect eyes from fuel splashes.",
+                      reason: "Jet fuel causes severe eye irritation and burns.",
+                      consequence: { title: "Chemical Eye Burns", desc: "Jet fuel (Jet-A) causes immediate pain, tearing, and potential corneal damage. Without immediate flushing, permanent vision impairment can occur.", severity: "HIGH", recoveryTime: "Days to Permanent", commonInjuries: "Corneal burns, conjunctivitis, vision loss" }},
+                    { icon: "🧤", name: "Nitrile Chemical Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Chemical-resistant gloves prevent fuel absorption.",
+                      reason: "Prolonged fuel contact causes dermatitis.",
+                      consequence: { title: "Dermatitis & Systemic Absorption", desc: "Fuel strips natural skin oils, causing cracking, irritation, and chronic dermatitis. Fuel components absorb through skin into bloodstream, affecting liver and kidneys.", severity: "MEDIUM", recoveryTime: "Weeks to chronic", commonInjuries: "Contact dermatitis, liver/kidney damage" }},
+                    { icon: "😷", name: "Respirator (Organic Vapor)", type: "Respiratory Protection", mandatory: true,
+                      desc: "Filters harmful fuel vapors.",
+                      reason: "Fuel vapors cause dizziness and organ damage.",
+                      consequence: { title: "Inhalation Poisoning", desc: "Fuel vapors cause immediate dizziness, nausea, and headache. Long-term exposure damages liver, kidneys, and nervous system. High concentrations can cause unconsciousness and death.", severity: "HIGH", recoveryTime: "Hours to Permanent", commonInjuries: "Dizziness, nausea, liver damage, neurological damage" }},
+                    { icon: "👕", name: "Anti-Static Coveralls", type: "Body Protection", mandatory: true,
+                      desc: "Static-dissipative clothing prevents sparks.",
+                      reason: "Static discharge can ignite fuel vapors.",
+                      consequence: { title: "Flash Fire & Explosion", desc: "Static electricity generates sparks that ignite fuel vapors, causing flash fires or explosions. Burns cover large body areas and are often fatal.", severity: "CRITICAL", recoveryTime: "Months to Fatal", commonInjuries: "Severe burns, blast injuries, death" }},
+                    { icon: "👢", name: "Anti-Static Safety Boots", type: "Foot Protection", mandatory: true,
+                      desc: "Grounds static electricity safely.",
+                      reason: "Prevents static buildup ignition.",
+                      consequence: { title: "Static Ignition", desc: "Regular boots allow static charge buildup. A single spark in fuel vapor environment can cause catastrophic fire.", severity: "CRITICAL", recoveryTime: "N/A", commonInjuries: "Severe burns, death" }},
+                    { icon: "🔥", name: "Fire-Resistant Clothing", type: "Body Protection", mandatory: false,
+                      desc: "FR-rated clothing provides burn protection.",
+                      reason: "Provides escape time if fuel ignites.",
+                      consequence: { title: "Severe Burn Injuries", desc: "Regular clothing ignites and melts onto skin, dramatically worsening burn injuries. FR clothing provides 3-10 seconds escape time.", severity: "CRITICAL", recoveryTime: "Months to Fatal", commonInjuries: "Third-degree burns, skin grafts needed" }}
+                ]
+            },
+            {
+                id: 3, name: "Hydraulic System Work", icon: "💧", category: "Hydraulics",
+                hazards: ["High-Pressure Fluid", "Skin Injection", "Chemical Burns", "Slippery Surfaces", "Eye Hazard"],
+                ppe: [
+                    { icon: "🛡️", name: "Face Shield", type: "Face Protection", mandatory: true,
+                      desc: "Full face coverage from high-pressure spray.",
+                      reason: "Hydraulic fluid at 3000 PSI causes severe injuries.",
+                      consequence: { title: "High-Pressure Injection Injury", desc: "Hydraulic fluid at 3000 PSI penetrates skin instantly, causing massive tissue damage. Fluid spreads along tissue planes, causing necrosis requiring amputation.", severity: "CRITICAL", recoveryTime: "Surgery required", commonInjuries: "Tissue necrosis, amputation, death" }},
+                    { icon: "🥽", name: "Safety Goggles", type: "Eye Protection", mandatory: true,
+                      desc: "Sealed eye protection under face shield.",
+                      reason: "Double protection from caustic fluid.",
+                      consequence: { title: "Chemical Eye Damage", desc: "Skydrol hydraulic fluid is extremely caustic and causes rapid corneal damage. Even small splashes require immediate medical attention.", severity: "HIGH", recoveryTime: "Days to Permanent", commonInjuries: "Corneal burns, blindness" }},
+                    { icon: "🧤", name: "Chemical-Resistant Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Protects hands from Skydrol.",
+                      reason: "Skydrol causes chemical burns on contact.",
+                      consequence: { title: "Chemical Burns", desc: "Skydrol penetrates regular gloves and skin rapidly, causing deep chemical burns. Prolonged contact causes severe tissue damage.", severity: "HIGH", recoveryTime: "1-4 weeks", commonInjuries: "Chemical burns, tissue damage" }},
+                    { icon: "👕", name: "Chemical-Resistant Apron", type: "Body Protection", mandatory: true,
+                      desc: "Protects torso from fluid splashes.",
+                      reason: "Hydraulic fluid destroys clothing and burns skin.",
+                      consequence: { title: "Torso Burns", desc: "Hydraulic fluid soaks through regular clothing, causing burns across large body areas. Contaminated clothing continues burning until removed.", severity: "MEDIUM", recoveryTime: "1-4 weeks", commonInjuries: "Chemical burns, skin damage" }},
+                    { icon: "👢", name: "Chemical-Resistant Boots", type: "Foot Protection", mandatory: true,
+                      desc: "Protects feet from pooled fluid.",
+                      reason: "Standing in hydraulic fluid causes burns.",
+                      consequence: { title: "Foot Burns & Slips", desc: "Hydraulic fluid pools cause burns and extreme slip hazards. Falls while carrying tools or parts cause additional injuries.", severity: "MEDIUM", recoveryTime: "1-4 weeks", commonInjuries: "Chemical burns, fall injuries" }},
+                    { icon: "🦺", name: "Long Sleeves Required", type: "Body Protection", mandatory: true,
+                      desc: "All skin must be covered.",
+                      reason: "Fluid injection requires emergency surgery.",
+                      consequence: { title: "Injection Injuries", desc: "High-pressure fluid can inject through ANY exposed skin. What appears as a small puncture hides massive internal damage requiring emergency surgery within hours.", severity: "CRITICAL", recoveryTime: "Surgery within 6 hours", commonInjuries: "Amputation, tissue death" }}
+                ]
+            },
+            {
+                id: 4, name: "Electrical System Maintenance", icon: "⚡", category: "Avionics/Electrical",
+                hazards: ["Electric Shock", "Arc Flash", "Burns", "Stored Energy", "Confined Spaces"],
+                ppe: [
+                    { icon: "🧤", name: "Insulated Electrical Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Voltage-rated rubber gloves prevent shock.",
+                      reason: "Aircraft systems can deliver fatal shock.",
+                      consequence: { title: "Electrocution", desc: "28V DC to 115V AC aircraft power can cause cardiac arrest. Current as low as 100mA across the heart is fatal. Electrical burns extend deep into tissue.", severity: "CRITICAL", recoveryTime: "Minutes to Fatal", commonInjuries: "Cardiac arrest, electrical burns, death" }},
+                    { icon: "🥽", name: "Safety Glasses (Side Shields)", type: "Eye Protection", mandatory: true,
+                      desc: "Protects from arc flash and debris.",
+                      reason: "Electrical shorts spray molten metal.",
+                      consequence: { title: "Arc Flash Eye Burns", desc: "Arc flash produces intense UV light and molten metal spray. Flash blindness is immediate; molten metal causes permanent scarring and vision loss.", severity: "HIGH", recoveryTime: "Days to Permanent", commonInjuries: "Flash blindness, corneal burns, embedded metal" }},
+                    { icon: "👕", name: "Arc-Rated Clothing", type: "Body Protection", mandatory: true,
+                      desc: "Fire-resistant clothing rated for arc flash.",
+                      reason: "Arc flash temperatures exceed 35,000°F.",
+                      consequence: { title: "Arc Flash Burns", desc: "Arc flash reaches 35,000°F—hotter than the sun's surface. Regular clothing ignites instantly. Without AR clothing, third-degree burns cover exposed areas.", severity: "CRITICAL", recoveryTime: "Months to Fatal", commonInjuries: "Third-degree burns, death" }},
+                    { icon: "👢", name: "Insulated Safety Boots", type: "Foot Protection", mandatory: true,
+                      desc: "EH-rated boots prevent ground faults.",
+                      reason: "Prevents becoming path to ground.",
+                      consequence: { title: "Ground Fault Electrocution", desc: "Standing on conductive surface while touching energized component creates path through body to ground. Current flows through heart causing death.", severity: "CRITICAL", recoveryTime: "Fatal", commonInjuries: "Cardiac arrest, death" }},
+                    { icon: "⛑️", name: "Non-Conductive Hard Hat", type: "Head Protection", mandatory: false,
+                      desc: "Class E hard hat for overhead work.",
+                      reason: "Protects from electrical contact.",
+                      consequence: { title: "Head Electrical Contact", desc: "Accidental head contact with energized components can be fatal. Class E hard hats rated to 20,000V provide critical protection.", severity: "HIGH", recoveryTime: "Variable to Fatal", commonInjuries: "Burns, electrocution" }},
+                    { icon: "🛡️", name: "Arc-Rated Face Shield", type: "Face Protection", mandatory: false,
+                      desc: "Additional arc flash protection.",
+                      reason: "Extra protection on power buses.",
+                      consequence: { title: "Facial Arc Burns", desc: "Arc flash to unprotected face causes severe disfigurement, airway burns, and blindness. Reconstructive surgery often required.", severity: "CRITICAL", recoveryTime: "Months", commonInjuries: "Facial burns, blindness, airway damage" }}
+                ]
+            },
+            {
+                id: 5, name: "Aircraft Painting & Coating", icon: "🎨", category: "Structures",
+                hazards: ["Chemical Vapors", "Isocyanates", "Flammable Solvents", "Skin Sensitization", "Respiratory Hazard"],
+                ppe: [
+                    { icon: "😷", name: "Supplied Air Respirator", type: "Respiratory Protection", mandatory: true,
+                      desc: "Supplied air for isocyanate paints.",
+                      reason: "Isocyanates cause permanent lung damage.",
+                      consequence: { title: "Occupational Asthma & Lung Damage", desc: "Isocyanates cause severe occupational asthma that is PERMANENT. Once sensitized, even tiny exposures trigger life-threatening attacks. Leading cause of occupational asthma.", severity: "CRITICAL", recoveryTime: "Permanent", commonInjuries: "Permanent asthma, lung fibrosis, death" }},
+                    { icon: "👕", name: "Full Tyvek Suit", type: "Body Protection", mandatory: true,
+                      desc: "Disposable coverall prevents chemical contact.",
+                      reason: "Paint chemicals absorb through skin.",
+                      consequence: { title: "Chemical Sensitization", desc: "Isocyanates and other paint chemicals absorb through skin, causing systemic sensitization. Once sensitized, respiratory reactions occur from any exposure route.", severity: "HIGH", recoveryTime: "Permanent", commonInjuries: "Allergic sensitization, dermatitis" }},
+                    { icon: "🧤", name: "Nitrile Gloves (Double)", type: "Hand Protection", mandatory: true,
+                      desc: "Chemical-resistant gloves for solvents.",
+                      reason: "Solvents strip skin oils.",
+                      consequence: { title: "Solvent Dermatitis", desc: "Paint solvents dissolve skin's protective oils, causing cracking, bleeding, and chronic dermatitis. Creates entry point for sensitizing chemicals.", severity: "MEDIUM", recoveryTime: "Weeks to chronic", commonInjuries: "Dermatitis, cracked skin, sensitization" }},
+                    { icon: "🥽", name: "Chemical Splash Goggles", type: "Eye Protection", mandatory: true,
+                      desc: "Sealed goggles for paint spray.",
+                      reason: "Paint chemicals cause eye damage.",
+                      consequence: { title: "Chemical Eye Injury", desc: "Paint solvents and isocyanates cause severe corneal damage. Sensitization can occur through eye exposure.", severity: "HIGH", recoveryTime: "Days to Permanent", commonInjuries: "Corneal damage, sensitization" }},
+                    { icon: "👢", name: "Boot Covers", type: "Foot Protection", mandatory: true,
+                      desc: "Disposable covers for overspray.",
+                      reason: "Prevents contamination tracking.",
+                      consequence: { title: "Contamination Spread", desc: "Paint chemicals on shoes spread contamination to clean areas, vehicles, and homes, exposing family members to sensitizing chemicals.", severity: "LOW", recoveryTime: "N/A", commonInjuries: "Secondary exposures" }},
+                    { icon: "🧢", name: "Hood / Head Cover", type: "Head Protection", mandatory: true,
+                      desc: "Protects hair and scalp.",
+                      reason: "Paint causes irritation.",
+                      consequence: { title: "Scalp Contamination", desc: "Paint in hair is nearly impossible to remove without harsh solvents. Chemicals remain in contact with scalp for extended periods.", severity: "LOW", recoveryTime: "Hours", commonInjuries: "Scalp irritation, prolonged exposure" }}
+                ]
+            },
+            {
+                id: 6, name: "Welding & Hot Work", icon: "🔥", category: "Structures",
+                hazards: ["UV Radiation", "Burns", "Metal Fumes", "Fire Risk", "Electric Shock"],
+                ppe: [
+                    { icon: "🥽", name: "Welding Helmet", type: "Eye/Face Protection", mandatory: true,
+                      desc: "Protects from UV/IR radiation.",
+                      reason: "Welding arc causes corneal burns.",
+                      consequence: { title: "Arc Eye (Photokeratitis)", desc: "Welding arc UV burns cornea within seconds of exposure. Symptoms appear 6-12 hours later: extreme pain, tearing, temporary blindness. Repeated exposure causes cataracts.", severity: "HIGH", recoveryTime: "24-72 hours (acute)", commonInjuries: "Photokeratitis, cataracts, permanent damage" }},
+                    { icon: "🧤", name: "Welding Gloves (Leather)", type: "Hand Protection", mandatory: true,
+                      desc: "Heat-resistant gloves for burns.",
+                      reason: "Molten metal causes severe burns.",
+                      consequence: { title: "Severe Hand Burns", desc: "Molten weld spatter and hot metal cause deep burns. Hands are most commonly burned body part in welding—often requiring skin grafts.", severity: "HIGH", recoveryTime: "2-8 weeks", commonInjuries: "Second/third-degree burns, skin grafts" }},
+                    { icon: "👕", name: "FR Welding Jacket", type: "Body Protection", mandatory: true,
+                      desc: "Leather or FR cotton for sparks.",
+                      reason: "Sparks ignite regular clothing.",
+                      consequence: { title: "Clothing Fire Burns", desc: "Synthetic clothing melts onto skin, dramatically worsening burns. Cotton ignites from welding sparks. FR clothing self-extinguishes.", severity: "HIGH", recoveryTime: "Weeks to months", commonInjuries: "Torso burns, melted clothing injuries" }},
+                    { icon: "👢", name: "Leather Safety Boots", type: "Foot Protection", mandatory: true,
+                      desc: "High-top boots for slag.",
+                      reason: "Molten slag falls into low boots.",
+                      consequence: { title: "Foot & Ankle Burns", desc: "Molten slag and sparks fall downward, entering low-cut shoes. Trapped hot metal causes severe burns inside footwear.", severity: "MEDIUM", recoveryTime: "2-6 weeks", commonInjuries: "Ankle burns, foot burns" }},
+                    { icon: "😷", name: "Welding Respirator", type: "Respiratory Protection", mandatory: true,
+                      desc: "Filters metal fumes.",
+                      reason: "Metal fumes cause lung damage.",
+                      consequence: { title: "Metal Fume Fever & Lung Disease", desc: "Welding fumes cause 'metal fume fever' (flu-like symptoms) and long-term lung fibrosis. Some metal fumes (hexavalent chromium, manganese) are highly toxic and carcinogenic.", severity: "HIGH", recoveryTime: "Days (acute) to Permanent", commonInjuries: "Lung fibrosis, cancer, neurological damage" }},
+                    { icon: "🦺", name: "Leather Apron", type: "Body Protection", mandatory: false,
+                      desc: "Additional heavy welding protection.",
+                      reason: "Extra burn protection.",
+                      consequence: { title: "Torso Burns", desc: "Without apron, heavy spatter reaches through jacket gaps. Extended overhead welding requires additional protection.", severity: "MEDIUM", recoveryTime: "1-4 weeks", commonInjuries: "Scattered burns" }}
+                ]
+            },
+            {
+                id: 7, name: "Composite Material Repair", icon: "🧱", category: "Structures",
+                hazards: ["Fiber Inhalation", "Resin Chemicals", "Skin Irritation", "Dust Exposure"],
+                ppe: [
+                    { icon: "😷", name: "N95/P100 Respirator", type: "Respiratory Protection", mandatory: true,
+                      desc: "Filters carbon fiber and fiberglass.",
+                      reason: "Composite fibers cause lung damage.",
+                      consequence: { title: "Pulmonary Fibrosis", desc: "Carbon fiber and fiberglass particles lodge in lungs permanently, causing scarring (fibrosis) similar to asbestosis. Progressive breathing difficulty over years.", severity: "CRITICAL", recoveryTime: "Permanent", commonInjuries: "Lung fibrosis, chronic breathing problems" }},
+                    { icon: "👕", name: "Disposable Coveralls", type: "Body Protection", mandatory: true,
+                      desc: "Prevents fiber skin contact.",
+                      reason: "Carbon fibers cause severe irritation.",
+                      consequence: { title: "Fiber Dermatitis", desc: "Microscopic carbon fibers embed in skin, causing intense itching and irritation lasting days. Fibers nearly impossible to wash out of regular clothing.", severity: "MEDIUM", recoveryTime: "Days", commonInjuries: "Skin irritation, embedded fibers" }},
+                    { icon: "🧤", name: "Nitrile Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Protects from resin and fibers.",
+                      reason: "Epoxy causes permanent allergy.",
+                      consequence: { title: "Epoxy Sensitization", desc: "Epoxy resins cause allergic sensitization—once allergic, ALWAYS allergic. Future exposure causes severe rash, breathing problems. Career-ending for composite workers.", severity: "HIGH", recoveryTime: "Permanent", commonInjuries: "Allergic dermatitis, respiratory allergy" }},
+                    { icon: "🥽", name: "Sealed Safety Goggles", type: "Eye Protection", mandatory: true,
+                      desc: "Prevents fiber particles in eyes.",
+                      reason: "Composite dust causes eye damage.",
+                      consequence: { title: "Eye Fiber Damage", desc: "Composite fibers scratch and embed in cornea, causing severe pain and potential permanent damage. Particles difficult to remove.", severity: "HIGH", recoveryTime: "Days to weeks", commonInjuries: "Corneal scratches, embedded fibers" }},
+                    { icon: "🧢", name: "Disposable Hood", type: "Head Protection", mandatory: true,
+                      desc: "Keeps fibers out of hair.",
+                      reason: "Fibers cause ongoing irritation.",
+                      consequence: { title: "Scalp Contamination", desc: "Fibers trapped in hair continue causing irritation until completely removed. Can spread to pillows, causing eye and face irritation.", severity: "LOW", recoveryTime: "Hours", commonInjuries: "Scalp irritation, secondary spread" }},
+                    { icon: "👢", name: "Boot Covers", type: "Foot Protection", mandatory: false,
+                      desc: "Prevents fiber contamination.",
+                      reason: "Contains dust in work area.",
+                      consequence: { title: "Contamination Spread", desc: "Composite dust tracked out of work area continues causing exposures elsewhere.", severity: "LOW", recoveryTime: "N/A", commonInjuries: "Secondary exposures" }}
+                ]
+            },
+            {
+                id: 8, name: "Battery Maintenance", icon: "🔋", category: "Electrical",
+                hazards: ["Acid Burns", "Explosive Gases", "Electric Shock", "Heavy Lifting"],
+                ppe: [
+                    { icon: "🛡️", name: "Face Shield", type: "Face Protection", mandatory: true,
+                      desc: "Full face protection from acid.",
+                      reason: "Battery acid causes severe burns.",
+                      consequence: { title: "Acid Facial Burns", desc: "Sulfuric acid causes immediate, severe burns. Facial burns cause permanent disfigurement, scarring, and potential airway damage.", severity: "CRITICAL", recoveryTime: "Weeks to months", commonInjuries: "Facial burns, scarring, disfigurement" }},
+                    { icon: "🥽", name: "Chemical Splash Goggles", type: "Eye Protection", mandatory: true,
+                      desc: "Sealed goggles under face shield.",
+                      reason: "Acid in eyes causes blindness.",
+                      consequence: { title: "Acid Eye Burns - Blindness", desc: "Sulfuric acid destroys eye tissue within seconds. Without immediate flushing (15+ minutes), permanent blindness results. Leading cause of occupational blindness.", severity: "CRITICAL", recoveryTime: "Permanent", commonInjuries: "Corneal destruction, blindness" }},
+                    { icon: "🧤", name: "Acid-Resistant Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Neoprene gloves rated for acid.",
+                      reason: "Sulfuric acid dissolves skin rapidly.",
+                      consequence: { title: "Chemical Hand Burns", desc: "Concentrated sulfuric acid causes deep tissue burns within seconds. Burns continue deepening until acid completely removed.", severity: "HIGH", recoveryTime: "2-6 weeks", commonInjuries: "Deep chemical burns" }},
+                    { icon: "👕", name: "Acid-Resistant Apron", type: "Body Protection", mandatory: true,
+                      desc: "Protects torso from acid spills.",
+                      reason: "Acid burns through clothing instantly.",
+                      consequence: { title: "Torso Acid Burns", desc: "Acid soaks through regular clothing, continuing to burn. Large-area burns cause shock and are potentially fatal.", severity: "HIGH", recoveryTime: "Weeks", commonInjuries: "Widespread burns" }},
+                    { icon: "👢", name: "Acid-Resistant Boots", type: "Foot Protection", mandatory: true,
+                      desc: "Rubber boots for pooled acid.",
+                      reason: "Spilled acid pools on floor.",
+                      consequence: { title: "Foot Acid Burns", desc: "Acid pools soak into leather boots, causing prolonged exposure and deep burns. Acid trapped in footwear continues burning.", severity: "MEDIUM", recoveryTime: "2-4 weeks", commonInjuries: "Foot burns" }},
+                    { icon: "🦺", name: "Long Sleeves", type: "Body Protection", mandatory: true,
+                      desc: "No exposed skin.",
+                      reason: "All skin at risk from splashes.",
+                      consequence: { title: "Arm Acid Burns", desc: "Acid splashes reach exposed arms during tilting, pouring, or connecting. Even small splashes cause lasting scars.", severity: "MEDIUM", recoveryTime: "1-3 weeks", commonInjuries: "Arm burns, scarring" }}
+                ]
+            },
+            {
+                id: 9, name: "Wheel & Brake Service", icon: "🛞", category: "Landing Gear",
+                hazards: ["Heavy Components", "Stored Energy", "Brake Dust", "Crushing Hazard"],
+                ppe: [
+                    { icon: "👢", name: "Steel-Toe Safety Boots", type: "Foot Protection", mandatory: true,
+                      desc: "Protects from heavy wheel assemblies.",
+                      reason: "Wheels weigh 50-200+ lbs.",
+                      consequence: { title: "Crushing Injuries", desc: "Aircraft wheel assemblies weigh 50-200+ lbs. Dropped wheels cause broken bones, crushed toes requiring amputation.", severity: "HIGH", recoveryTime: "6-12 weeks", commonInjuries: "Broken metatarsals, crushed toes" }},
+                    { icon: "🧤", name: "Heavy-Duty Work Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Protects hands handling heavy parts.",
+                      reason: "Sharp edges and pinch points.",
+                      consequence: { title: "Hand Injuries", desc: "Wheel assemblies have sharp edges and heavy parts create pinch points. Degloving injuries (skin torn off) possible.", severity: "MEDIUM", recoveryTime: "2-6 weeks", commonInjuries: "Cuts, crushing, degloving" }},
+                    { icon: "😷", name: "P100 Respirator", type: "Respiratory Protection", mandatory: true,
+                      desc: "Filters brake dust particles.",
+                      reason: "Brake dust may contain asbestos.",
+                      consequence: { title: "Asbestosis & Lung Disease", desc: "Older aircraft brakes contain asbestos. Even newer brake dust causes respiratory irritation and potential long-term damage.", severity: "HIGH", recoveryTime: "Permanent", commonInjuries: "Asbestosis, mesothelioma, lung disease" }},
+                    { icon: "🥽", name: "Safety Glasses", type: "Eye Protection", mandatory: true,
+                      desc: "Protects from brake dust.",
+                      reason: "Dust causes eye irritation.",
+                      consequence: { title: "Eye Irritation", desc: "Brake dust causes immediate eye irritation and potential corneal scratching.", severity: "LOW", recoveryTime: "Hours to days", commonInjuries: "Eye irritation, scratches" }},
+                    { icon: "👕", name: "Coveralls", type: "Body Protection", mandatory: true,
+                      desc: "Protects from brake dust.",
+                      reason: "Hazardous dust should not contact skin.",
+                      consequence: { title: "Dust Contamination", desc: "Brake dust on skin and clothing creates ongoing exposure. Contaminated clothing brings hazards home.", severity: "LOW", recoveryTime: "N/A", commonInjuries: "Skin irritation, secondary exposure" }},
+                    { icon: "⛑️", name: "Hard Hat", type: "Head Protection", mandatory: false,
+                      desc: "Working under aircraft.",
+                      reason: "Bump protection under gear.",
+                      consequence: { title: "Head Bumps", desc: "Landing gear areas have low clearance and protruding components. Head strikes cause cuts and concussions.", severity: "MEDIUM", recoveryTime: "Days", commonInjuries: "Scalp cuts, concussion" }}
+                ]
+            },
+            {
+                id: 10, name: "General Aircraft Inspection", icon: "🔍", category: "General",
+                hazards: ["Slip/Trip/Fall", "Sharp Edges", "Head Bumps", "Noise Exposure"],
+                ppe: [
+                    { icon: "🥽", name: "Safety Glasses", type: "Eye Protection", mandatory: true,
+                      desc: "Basic eye protection.",
+                      reason: "Protects from dust and fluid leaks.",
+                      consequence: { title: "Eye Injuries", desc: "Unexpected fluid drips, dust, and debris during inspection cause eye injuries. Foreign body removal often required.", severity: "MEDIUM", recoveryTime: "Hours to days", commonInjuries: "Foreign body, irritation" }},
+                    { icon: "👢", name: "Safety Boots", type: "Foot Protection", mandatory: true,
+                      desc: "Slip-resistant with toe protection.",
+                      reason: "Hangars have slip hazards.",
+                      consequence: { title: "Slip & Fall Injuries", desc: "Oil, hydraulic fluid, and water create slip hazards. Falls cause broken bones, head injuries, and back damage.", severity: "MEDIUM", recoveryTime: "Days to months", commonInjuries: "Fractures, head injury, back injury" }},
+                    { icon: "👕", name: "Coveralls", type: "Body Protection", mandatory: true,
+                      desc: "Protects clothing and skin.",
+                      reason: "Sharp edges and dirty surfaces.",
+                      consequence: { title: "Cuts & Contamination", desc: "Aircraft have countless sharp edges from sheet metal and safety wire. Coveralls prevent cuts and fluid contamination.", severity: "LOW", recoveryTime: "Minutes to weeks", commonInjuries: "Cuts, scrapes, contamination" }},
+                    { icon: "🧤", name: "Work Gloves", type: "Hand Protection", mandatory: true,
+                      desc: "Protects hands on aircraft surfaces.",
+                      reason: "Sheet metal and safety wire are sharp.",
+                      consequence: { title: "Hand Lacerations", desc: "Safety wire ends and sheet metal edges cause deep cuts. Hand injuries are most common in aviation maintenance.", severity: "MEDIUM", recoveryTime: "Days to weeks", commonInjuries: "Cuts, punctures" }},
+                    { icon: "⛑️", name: "Bump Cap", type: "Head Protection", mandatory: false,
+                      desc: "For low-clearance areas.",
+                      reason: "Aircraft have bump hazards.",
+                      consequence: { title: "Head Bumps", desc: "Low clearance under aircraft and inside compartments causes head strikes. Cumulative impact can cause lasting damage.", severity: "LOW", recoveryTime: "Minutes to days", commonInjuries: "Bumps, cuts, concussion" }},
+                    { icon: "👂", name: "Hearing Protection", type: "Ear Protection", mandatory: false,
+                      desc: "For use near running aircraft.",
+                      reason: "Keep nearby for engine runs.",
+                      consequence: { title: "Hearing Damage", desc: "Unexpected engine starts or APU operation can damage hearing. Always have protection accessible.", severity: "MEDIUM", recoveryTime: "Permanent", commonInjuries: "Hearing loss" }}
+                ]
+            }
+        ];
+        
+        let currentTaskId = null;
+        
+        // ==================== LEARN MODE ====================
+        function buildTasksList() {
+            const listEl = document.getElementById('tasks-list');
+            listEl.innerHTML = '';
+            
+            tasksData.forEach(task => {
+                const item = document.createElement('div');
+                item.className = 'task-item';
+                item.dataset.id = task.id;
+                item.innerHTML = `
+                    <div class="task-icon">${task.icon}</div>
+                    <div class="task-info">
+                        <div class="task-name">${task.name}</div>
+                        <div class="task-category">${task.category}</div>
+                    </div>
+                    <div class="task-arrow">▶</div>
+                `;
+                item.onclick = () => selectTask(task.id);
+                listEl.appendChild(item);
+            });
+        }
+        
+        function selectTask(taskId) {
+            currentTaskId = taskId;
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+            
+            document.querySelectorAll('.task-item').forEach(item => {
+                item.classList.toggle('active', parseInt(item.dataset.id) === taskId);
+            });
+            
+            document.getElementById('selected-task-name').textContent = task.name;
+            document.getElementById('print-btn').style.display = 'inline-block';
+            
+            const contentEl = document.getElementById('ppe-content');
+            const hazardsHtml = task.hazards.map(h => `<span class="hazard-tag">${h}</span>`).join('');
+            const ppeCardsHtml = task.ppe.map((ppe, index) => `
+                <div class="ppe-card" onclick="showConsequence(${taskId}, ${index})">
+                    <div class="ppe-card-header">
+                        <div class="ppe-icon">${ppe.icon}</div>
+                        <div>
+                            <div class="ppe-name">
+                                ${ppe.name}
+                                ${ppe.mandatory ? '<span class="mandatory-badge">MANDATORY</span>' : '<span class="recommended-badge">RECOMMENDED</span>'}
+                            </div>
+                            <div class="ppe-type">${ppe.type}</div>
+                        </div>
+                    </div>
+                    <div class="ppe-description">${ppe.desc}</div>
+                    <div class="ppe-reason"><strong>Why:</strong> ${ppe.reason}</div>
+                    <div class="consequence-hint">⚠️ Click to see what happens if skipped</div>
+                </div>
+            `).join('');
+            
+            contentEl.innerHTML = `
+                <div class="hazards-section">
+                    <div class="hazards-title">⚠️ HAZARDS PRESENT</div>
+                    <div class="hazards-list">${hazardsHtml}</div>
+                </div>
+                <div class="ppe-section-title">✅ REQUIRED PPE (${task.ppe.filter(p => p.mandatory).length} Mandatory, ${task.ppe.filter(p => !p.mandatory).length} Recommended)</div>
+                <div class="ppe-grid">${ppeCardsHtml}</div>
+            `;
+            
+            // Build print checklist
+            buildPrintChecklist(task);
+        }
+        
+        function buildPrintChecklist(task) {
+            const checklistEl = document.getElementById('print-checklist');
+            const today = new Date().toLocaleDateString();
+            
+            checklistEl.innerHTML = `
+                <div class="checklist-header">
+                    <h1>🦺 PPE CHECKLIST</h1>
+                    <p>Aircraft Maintenance Personal Protective Equipment</p>
+                </div>
+                <div class="checklist-meta">
+                    <div><strong>Task:</strong> ${task.name}</div>
+                    <div><strong>Date:</strong> ${today}</div>
+                </div>
+                <div style="margin-bottom: 10px;"><strong>Hazards:</strong> ${task.hazards.join(', ')}</div>
+                <h3 style="margin: 20px 0 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Required PPE Items:</h3>
+                ${task.ppe.map(ppe => `
+                    <div class="checklist-item">
+                        <div class="checklist-checkbox"></div>
+                        <div class="checklist-item-content">
+                            <div class="checklist-item-name">${ppe.icon} ${ppe.name} ${ppe.mandatory ? '<span class="checklist-mandatory">[MANDATORY]</span>' : '[Recommended]'}</div>
+                            <div class="checklist-item-type">${ppe.type} — ${ppe.desc}</div>
+                        </div>
+                    </div>
+                `).join('')}
+                <div class="checklist-footer">
+                    <p><strong>⚠️ WARNING:</strong> Do NOT begin work without all mandatory PPE items checked and worn properly.</p>
+                    <div class="signature-line">
+                        <div class="signature-box"><p>Technician Signature</p></div>
+                        <div class="signature-box"><p>Supervisor Verification</p></div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function printChecklist() {
+            window.print();
+        }
+        
+        // ==================== CONSEQUENCE MODAL ====================
+        function showConsequence(taskId, ppeIndex) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+            
+            const ppe = task.ppe[ppeIndex];
+            if (!ppe || !ppe.consequence) return;
+            
+            const c = ppe.consequence;
+            const severityColors = { LOW: '#ffcc00', MEDIUM: '#ff6b35', HIGH: '#ff3d3d', CRITICAL: '#ff0000' };
+            
+            document.getElementById('modal-body').innerHTML = `
+                <div class="modal-ppe">
+                    <span class="modal-ppe-icon">${ppe.icon}</span>
+                    <div>
+                        <div class="modal-ppe-name">${ppe.name}</div>
+                        <div class="modal-ppe-type">${ppe.type}</div>
+                    </div>
+                </div>
+                
+                <div class="consequence-section">
+                    <div class="consequence-label">If You Skip This PPE:</div>
+                    <div class="consequence-box">
+                        <div class="consequence-title">
+                            <span>🏥</span>
+                            <span>${c.title}</span>
+                        </div>
+                        <div class="consequence-desc">${c.desc}</div>
+                        <div class="consequence-stats">
+                            <div class="stat-box">
+                                <div class="stat-value" style="color: ${severityColors[c.severity]}">${c.severity}</div>
+                                <div class="stat-label">Severity Level</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">${c.recoveryTime}</div>
+                                <div class="stat-label">Recovery Time</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="real-cases">
+                    <div class="real-cases-title">📋 Common Injuries:</div>
+                    <div class="case-item">
+                        <p>${c.commonInjuries}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('consequence-modal').classList.add('show');
+        }
+        
+        function closeModal() {
+            document.getElementById('consequence-modal').classList.remove('show');
+        }
+        
+        // Close modal on overlay click
+        document.getElementById('consequence-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        
+        // ==================== CONSEQUENCE VIEWER MODE ====================
+        function buildConsequenceGrid() {
+            const allPPE = [];
+            const seen = new Set();
+            
+            tasksData.forEach(task => {
+                task.ppe.forEach(ppe => {
+                    if (!seen.has(ppe.name) && ppe.consequence) {
+                        seen.add(ppe.name);
+                        allPPE.push({ ...ppe, taskId: task.id, taskName: task.name });
+                    }
+                });
+            });
+            
+            const gridEl = document.getElementById('consequence-grid');
+            gridEl.innerHTML = allPPE.map((ppe, i) => `
+                <div class="consequence-card" onclick="showConsequenceFromGrid('${ppe.name}')">
+                    <div class="consequence-card-icon">${ppe.icon}</div>
+                    <div class="consequence-card-name">${ppe.name}</div>
+                    <div class="consequence-card-preview">⚠️ ${ppe.consequence.title}</div>
+                </div>
+            `).join('');
+        }
+        
+        function showConsequenceFromGrid(ppeName) {
+            for (const task of tasksData) {
+                const ppeIndex = task.ppe.findIndex(p => p.name === ppeName);
+                if (ppeIndex >= 0) {
+                    showConsequence(task.id, ppeIndex);
+                    return;
+                }
+            }
+        }
+        
+        // ==================== QUIZ MODE ====================
+        let quizState = { questions: [], currentQuestion: 0, score: 0, answers: [], selectedPPE: [] };
+        
+        function setMode(mode) {
+            document.getElementById('tab-learn').classList.toggle('active', mode === 'learn');
+            document.getElementById('tab-quiz').classList.toggle('active', mode === 'quiz');
+            document.getElementById('tab-consequence').classList.toggle('active', mode === 'consequence');
+            document.getElementById('learn-container').classList.toggle('hidden', mode !== 'learn');
+            document.getElementById('quiz-container').classList.toggle('active', mode === 'quiz');
+            document.getElementById('consequence-container').classList.toggle('active', mode === 'consequence');
+            
+            if (mode === 'quiz') resetQuiz();
+            if (mode === 'consequence') buildConsequenceGrid();
+        }
+        
+        function resetQuiz() {
+            document.getElementById('quiz-start').style.display = 'block';
+            document.getElementById('quiz-question').style.display = 'none';
+            document.getElementById('quiz-results').classList.remove('show');
+            document.getElementById('quiz-score-display').textContent = 'Score: 0 / 0';
+        }
+        
+        function startQuiz() {
+            const shuffled = [...tasksData].sort(() => Math.random() - 0.5);
+            quizState = { questions: shuffled.slice(0, 10), currentQuestion: 0, score: 0, answers: [], selectedPPE: [] };
+            
+            document.getElementById('quiz-start').style.display = 'none';
+            document.getElementById('quiz-question').style.display = 'block';
+            document.getElementById('quiz-results').classList.remove('show');
+            
+            buildProgressDots();
+            showQuestion();
+        }
+        
+        function buildProgressDots() {
+            const container = document.getElementById('quiz-progress');
+            container.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot' + (i === 0 ? ' current' : '');
+                container.appendChild(dot);
+            }
+        }
+        
+        function updateProgress() {
+            document.querySelectorAll('.progress-dot').forEach((dot, i) => {
+                dot.classList.remove('current', 'completed', 'wrong');
+                if (i < quizState.currentQuestion) {
+                    dot.classList.add(quizState.answers[i].correct ? 'completed' : 'wrong');
+                } else if (i === quizState.currentQuestion) {
+                    dot.classList.add('current');
+                }
+            });
+        }
+        
+        function showQuestion() {
+            const task = quizState.questions[quizState.currentQuestion];
+            quizState.selectedPPE = [];
+            
+            document.getElementById('quiz-question-num').textContent = `Question ${quizState.currentQuestion + 1} of 10`;
+            document.getElementById('quiz-score-display').textContent = `Score: ${quizState.score} / ${quizState.currentQuestion * 10}`;
+            
+            const hazardsHtml = task.hazards.map(h => `<span class="hazard-tag">${h}</span>`).join('');
+            document.getElementById('quiz-scenario').innerHTML = `
+                <div class="scenario-label">TASK SCENARIO</div>
+                <div class="scenario-task"><span class="scenario-task-icon">${task.icon}</span><span>${task.name}</span></div>
+                <div class="scenario-hazards"><div class="scenario-hazards-label">⚠️ Hazards:</div><div class="hazards-list">${hazardsHtml}</div></div>
+            `;
+            
+            document.getElementById('ppe-options').innerHTML = task.ppe.map((ppe, i) => `
+                <div class="ppe-option" data-index="${i}" data-mandatory="${ppe.mandatory}" onclick="togglePPE(this)">
+                    <span class="ppe-option-icon">${ppe.icon}</span>
+                    <span class="ppe-option-name">${ppe.name}</span>
+                    <span class="ppe-option-check"></span>
+                </div>
+            `).join('');
+            
+            document.getElementById('quiz-feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('btn-submit').style.display = 'inline-block';
+            document.getElementById('btn-next').style.display = 'none';
+            
+            updateProgress();
+        }
+        
+        function togglePPE(el) {
+            if (document.getElementById('btn-submit').style.display === 'none') return;
+            el.classList.toggle('selected');
+            const index = parseInt(el.dataset.index);
+            if (el.classList.contains('selected')) {
+                quizState.selectedPPE.push(index);
+            } else {
+                quizState.selectedPPE = quizState.selectedPPE.filter(i => i !== index);
+            }
+            el.querySelector('.ppe-option-check').textContent = el.classList.contains('selected') ? '✓' : '';
+        }
+        
+        function submitAnswer() {
+            const task = quizState.questions[quizState.currentQuestion];
+            const mandatoryIndices = task.ppe.map((p, i) => p.mandatory ? i : -1).filter(i => i >= 0);
+            const selectedSet = new Set(quizState.selectedPPE);
+            
+            let allCorrect = true, missed = [], wronglySelected = [];
+            
+            mandatoryIndices.forEach(i => { if (!selectedSet.has(i)) { missed.push(task.ppe[i].name); allCorrect = false; }});
+            quizState.selectedPPE.forEach(i => { if (!task.ppe[i].mandatory) { wronglySelected.push(task.ppe[i].name); allCorrect = false; }});
+            
+            if (allCorrect) quizState.score += 10;
+            quizState.answers.push({ task: task.name, correct: allCorrect, missed, wronglySelected });
+            
+            const feedbackEl = document.getElementById('quiz-feedback');
+            feedbackEl.classList.remove('correct', 'incorrect');
+            feedbackEl.classList.add('show', allCorrect ? 'correct' : 'incorrect');
+            
+            if (allCorrect) {
+                feedbackEl.innerHTML = `<div class="feedback-header"><span class="feedback-icon">✅</span><span class="feedback-title">Correct! +10 Points</span></div><div class="feedback-text">All mandatory PPE selected correctly!</div>`;
+            } else {
+                let text = '';
+                if (missed.length) text += `<strong>Missed:</strong> ${missed.join(', ')}<br>`;
+                if (wronglySelected.length) text += `<strong>Not mandatory:</strong> ${wronglySelected.join(', ')}`;
+                feedbackEl.innerHTML = `<div class="feedback-header"><span class="feedback-icon">❌</span><span class="feedback-title">Not Quite Right</span></div><div class="feedback-text">${text}</div>`;
+            }
+            
+            document.querySelectorAll('.ppe-option').forEach(el => {
+                const index = parseInt(el.dataset.index);
+                const isMandatory = el.dataset.mandatory === 'true';
+                const isSelected = el.classList.contains('selected');
+                el.classList.remove('selected');
+                if (isMandatory) {
+                    el.classList.add(isSelected ? 'correct' : 'missed');
+                    el.querySelector('.ppe-option-check').textContent = isSelected ? '✓' : '!';
+                } else if (isSelected) {
+                    el.classList.add('incorrect');
+                    el.querySelector('.ppe-option-check').textContent = '✗';
+                }
+            });
+            
+            document.getElementById('btn-submit').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'inline-block';
+            document.getElementById('btn-next').textContent = quizState.currentQuestion < 9 ? 'NEXT →' : 'RESULTS';
+            document.getElementById('quiz-score-display').textContent = `Score: ${quizState.score} / ${(quizState.currentQuestion + 1) * 10}`;
+            updateProgress();
+        }
+        
+        function nextQuestion() {
+            quizState.currentQuestion++;
+            quizState.currentQuestion >= 10 ? showResults() : showQuestion();
+        }
+        
+        function showResults() {
+            document.getElementById('quiz-question').style.display = 'none';
+            document.getElementById('quiz-results').classList.add('show');
+            
+            const pct = quizState.score;
+            const scoreEl = document.getElementById('results-score');
+            scoreEl.textContent = `${pct}%`;
+            scoreEl.className = 'results-score ' + (pct >= 90 ? 'excellent' : pct >= 70 ? 'good' : pct >= 50 ? 'fair' : 'poor');
+            
+            document.getElementById('results-icon').textContent = pct >= 90 ? '🏆' : pct >= 70 ? '👍' : pct >= 50 ? '📚' : '⚠️';
+            document.getElementById('results-message').textContent = pct >= 90 ? 'Outstanding PPE knowledge!' : pct >= 70 ? 'Good job! Review missed items.' : pct >= 50 ? 'Fair. Review Learn Mode.' : 'More study needed.';
+            
+            document.getElementById('results-breakdown').innerHTML = `<div class="breakdown-title">Breakdown</div>` + quizState.answers.map((a, i) => `<div class="breakdown-item"><span class="breakdown-task">${i + 1}. ${a.task}</span><span class="breakdown-result ${a.correct ? 'correct' : 'incorrect'}">${a.correct ? '✓' : '✗'}</span></div>`).join('');
+        }
+        
+        // Initialize
+        buildTasksList();
+    </script>
+</body>
+</html>
